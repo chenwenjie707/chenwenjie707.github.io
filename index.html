@@ -570,9 +570,9 @@ const CAMPUS_STYLE = {
   '龙华校区':   { color:'#63e2b7', short:'龙华' },
   '丘海校区':   { color:'#c39bff', short:'丘海' },
   '金沙湾校区': { color:'#ffc86b', short:'金沙湾' },
-  '物业（跨校区）': { color:'#ff9c7a', short:'物业' },
+  '物业专项': { color:'#ff9c7a', short:'物业' },
   '食堂专项':   { color:'#ffe082', short:'食堂' },
-  '行政组':     { color:'#ffdf8e', short:'行政' }
+  '行政组（四校区合并）':     { color:'#ffdf8e', short:'行政' }
 };
 
 const POOLS_R1 = [
@@ -595,13 +595,13 @@ const POOLS_R2 = [
   { id:'T_L', campus:'龙华校区', group:'校区年级组', rule:'抽1/3', col:'D1:D4', draw:1, candidates:['初一年级','初二年级','初三年级'] },
   { id:'T_Q', campus:'丘海校区', group:'校区学部', rule:'抽1/2', col:'F1:F3', draw:1, candidates:['小学部','初中部'] },
   { id:'T_J', campus:'金沙湾校区', group:'校区学部', rule:'抽1/2', col:'H1:H3', draw:1, candidates:['小学、初中部','高中部'] },
-  { id:'T_W', campus:'物业（跨校区）', group:'物业组', rule:'抽1/4', col:'J1:J5', draw:1,
+  { id:'T_W', campus:'物业专项', group:'物业组', rule:'抽1/4', col:'J1:J5', draw:1,
     candidates:['白水塘校区物业','金沙湾校区物业','龙华校区物业','丘海校区物业'] },
   { id:'T_S', campus:'食堂专项', group:'食堂（限白水塘）', rule:'白水塘必中1个', col:'L1:L6', draw:1,
     candidates:['白水塘校区一食堂','白水塘校区二食堂','白水塘校区三食堂','金沙湾校区食堂','丘海校区食堂'],
     eligible:[0,1,2], ruleFull:'原表：抽1/5（白水塘校区必中一个食堂）→ 从白水塘一/二/三食堂 3 个中随机抽 1' },
-  { id:'T_X', campus:'行政组', group:'行政组（四校区合并）', rule:'必中', col:'M1:M2', draw:1,
-    candidates:['行政组（四校区合并）'], fixed:true, displayName:'行政组', ruleFull:'固定必中：行政组（四校区合并）' }
+  { id:'T_X', campus:'行政组（四校区合并）', group:'行政组（四校区合并）', rule:'必中', col:'M1:M2', draw:1,
+    candidates:['行政组（四校区合并）'], fixed:true, displayName:'行政组（四校区合并）', ruleFull:'固定必中：行政组（四校区合并）' }
 ];
 
 const ROUND_META = {
@@ -947,7 +947,7 @@ const VISUAL_UNITS = [];
   }
   POOLS_R1.forEach(p=>p.candidates.forEach(n=>add(n, p.id, p.campus, n)));
   POOLS_R2.forEach(p=>p.candidates.forEach(n=>{
-    const label = (p.id==='T_X') ? '行政组' : (n==='小学、初中部' ? '小初学部' : n);
+    const label = (p.id==='T_X') ? '行政组（四校区合并）' : (n==='小学、初中部' ? '小初学部' : n);
     add(label, p.id, p.campus, n);
   }));
 })();
