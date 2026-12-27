@@ -23,6 +23,9 @@
     font-family:"Microsoft YaHei","PingFang SC","Source Han Sans SC",sans-serif;}
   button,input{font-family:inherit;}
   #viewport{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:#040c1b; overflow:hidden;}
+  #wingCanvas{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; display:none;}
+  #stage{z-index:1}
+  body:not(.cursor-on) #viewport, body:not(.cursor-on) #viewport *{cursor:none!important}
   #stage{position:relative; width:1920px; height:1080px; flex:none; overflow:hidden; transform-origin:center center; --bx:0px; --by:0px;
     background:radial-gradient(ellipse at 50% 50%, #122c63 0%, #0a1b3e 36%, #051024 70%, #020712 100%);}
   canvas.layer{position:absolute; inset:0; width:1920px; height:1080px; pointer-events:none;}
@@ -380,14 +383,14 @@ body.drawing #liveBoard.round-two{width:1600px;grid-template-columns:repeat(8,mi
 #liveBoard.round-two .live-card{grid-column:span 2}#liveBoard.round-two .live-card:nth-child(5){grid-column:2/span 2}
 .live-card{--accent:#c6b5f5;position:relative;display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:194px;padding:18px 15px 19px;border:1px solid #bdc5fb5c;border-radius:12px;background:linear-gradient(146deg,#1b1c3cf0,#0b1024f5);box-shadow:0 10px 30px #03051063,inset 0 1px #bdc5fb16;text-align:center;overflow:hidden;transition:border-color .25s,background .25s}
 .live-card::before{content:'';position:absolute;top:0;left:50%;width:43px;transform:translateX(-50%);height:1px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
-.live-campus{font-size:17px;color:var(--accent);font-weight:650;letter-spacing:2px;line-height:1.2}
-.live-group{margin-top:7px;font-size:14px;color:#c2cee8;letter-spacing:1px;line-height:1.25}
+.live-campus{font-size:29px;color:var(--accent);font-weight:800;letter-spacing:3px;line-height:1.25;text-shadow:0 2px 12px #000b,0 0 20px var(--accent-soft,#ffffff00)}
+.live-group{margin-top:5px;font-size:16px;color:#bcc9e6;letter-spacing:1.4px;line-height:1.25}
 .live-names{display:flex;align-items:stretch;justify-content:center;gap:8px;width:100%;margin-top:14px}
-.live-name{display:grid;place-items:center;min-width:0;min-height:61px;flex:1;padding:5px 4px;background:#bbc7ff0c;border:1px solid #bcc6fa27;border-radius:7px;color:#f4f3ff;font-size:var(--name-size,32px);line-height:1.2;font-weight:800;overflow-wrap:anywhere;text-shadow:0 1px 10px #0007}
+.live-name{display:grid;place-items:center;min-width:0;min-height:68px;flex:1;padding:5px 4px;background:#bbc7ff0c;border:1px solid #bcc6fa27;border-radius:7px;color:#f4f3ff;font-size:var(--name-size,32px);line-height:1.2;font-weight:800;overflow-wrap:anywhere;text-shadow:0 1px 10px #0007}
 .live-name.tick{animation:nameTick .22s ease-out both}@keyframes nameTick{from{opacity:.74;transform:translateY(4px)}to{opacity:1;transform:none}}
 body.draw-frozen .live-card{border-color:#e1bf827e;background:linear-gradient(150deg,#2a263feF,#101426f7)}
 body.draw-frozen .live-card::before{background:#efd39c;box-shadow:0 0 14px #efd39c}
-body.draw-frozen .live-name{color:#fff0cd;background:#ebca8216;border-color:#efd39c65;animation:none}
+body.draw-frozen .live-name{color:#fff0cd;background:#ebca821e;border-color:#efd39c8a;box-shadow:inset 0 0 22px #ebca8214,0 8px 24px #0000004d;animation:none}
 body.drawing #dock{bottom:calc(39px + var(--by));padding:9px;background:#10142ae0;border:1px solid #b9b0ef57;box-shadow:0 12px 34px #0006}
 body.drawing #dock{display:none} /* 抽奖进行时（轮转与定格）隐藏底部按钮栏，全程空格操作 */
 body.drawing #dock #btnMain{height:57px;padding:0 34px;border-radius:8px;font-size:23px;font-weight:800;letter-spacing:2px;color:#231929;background:linear-gradient(115deg,#fff1d0,#e7c388);border:1px solid #ffefc8}
@@ -415,6 +418,7 @@ body.draw-frozen .live-card:nth-child(2){animation-delay:.06s}body.draw-frozen .
 </head>
 <body>
 <div id="viewport">
+  <canvas id="wingCanvas" aria-hidden="true"></canvas>
   <div id="stage">
     <canvas id="skyCanvas" class="layer" width="960" height="540"></canvas>
     <canvas id="galaxy" class="layer" width="1920" height="1080" aria-hidden="true"></canvas>
@@ -515,7 +519,7 @@ body.draw-frozen .live-card:nth-child(2){animation-delay:.06s}body.draw-frozen .
           <h3 style="color:#ffd878;margin-top:10px;">快捷键与现场操作</h3>
           <p><span class="kbd">Space</span>/<span class="kbd">Enter</span> 主按钮操作（开始轮转 / 手动停止并开奖 / 定格后进入下一轮）。轮转不会自动停止。 &nbsp;
           <span class="kbd">1</span>–<span class="kbd">4</span> 切换粒子形态（立体矩阵 / 环形圆柱 / 星球汇聚，三者切换均经星云过渡）<br>视角缩放：<span class="kbd">滚轮</span> 或 <span class="kbd">+</span> / <span class="kbd">−</span> 放大缩小，<span class="kbd">0</span> 复位 100% 视角<br>
-          <span class="kbd">F</span> 全屏（LED 大屏建议开启） &nbsp; <span class="kbd">H</span> 纯净大屏模式（隐藏两侧面板、标题与所有按钮，仅留粒子舞台；再按 H 或 Esc 恢复） &nbsp; <span class="kbd">Esc</span> 关闭弹窗 / 收起名单</p>
+          <span class="kbd">F</span> 全屏（LED 大屏建议开启；21:9 / 32:9 / 4:3 等非 16:9 大屏自动延展星空铺满、不留黑边，4K/8K 自动高分屏渲染，鼠标静止 2.5 秒自动隐藏指针） &nbsp; <span class="kbd">H</span> 纯净大屏模式（隐藏两侧面板、标题与所有按钮，仅留粒子舞台；再按 H 或 Esc 恢复） &nbsp; <span class="kbd">Esc</span> 关闭弹窗 / 收起名单</p>
           <p style="color:#ffb4b4;">提示：正式晚会前可在「⚙ 设置」中直接重置彩排数据；正式抽取完成后请务必点击「导出中奖名单 CSV」留存结果，并将本机电脑作为唯一主控电脑。</p>
         </div>
       </div>
@@ -580,9 +584,9 @@ const POOLS_R1 = [
   { id:'H', campus:'龙华校区', group:'初三年级', rule:'抽1/21', col:'H列', draw:1, candidates:[...rangeStr('初三',1,20),'初三致远班'] },
   { id:'J', campus:'丘海校区', group:'小学一年级', rule:'抽1/13', col:'J列', draw:1, candidates:seqChinese(1,13) },
   { id:'K', campus:'丘海校区', group:'初中一年级', rule:'抽1/10', col:'K列', draw:1, candidates:rangeStr('初一',1,10) },
-  { id:'M', campus:'金沙湾校区', group:'小初混合池（小学2·初一5·初二6）', shortGroup:'小初混合池A', rule:'抽1/13', col:'M列', draw:1,
+  { id:'M', campus:'金沙湾校区', group:'小初混合池（小学2·初一5·初二6）', shortGroup:'小初', rule:'抽1/13', col:'M列', draw:1,
     candidates:['一（1）','一（2）',...rangeStr('初一',1,5),...rangeStr('初二',1,6)] },
-  { id:'N', campus:'金沙湾校区', group:'高中混合池（高一10·高二7）', shortGroup:'高中混合池B', rule:'抽1/17', col:'N列', draw:1,
+  { id:'N', campus:'金沙湾校区', group:'高中混合池（高一10·高二7）', shortGroup:'高中', rule:'抽1/17', col:'N列', draw:1,
     candidates:[...rangeStr('高一',1,10),...rangeStr('高二',1,7)] }
 ];
 
@@ -2390,20 +2394,26 @@ function setLiveNames(card,names,animate){
     const name=names[i]??'—';
     if(node.textContent===name){if(!animate)node.classList.remove('tick');return;}
     const len=Array.from(name).length;
-    node.style.setProperty('--name-size', `${card.nodes.length>1?(len>6?21:28):(len>12?22:len>8?28:40)}px`);
+    node.style.setProperty('--name-size', `${card.nodes.length>1?(len>6?22:len>4?26:32):(len>12?26:len>9?28:len>8?36:len>7?40:len>6?44:48)}px`);
     node.textContent=name;
     node.classList.remove('tick');
     if(animate && !motionPreference.matches){void node.offsetWidth;node.classList.add('tick');}
   });
 }
+function hexToRgba(hex,a){
+  const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');
+  if(!m) return `rgba(231,198,143,${a})`;
+  const n=parseInt(m[1],16);
+  return `rgba(${(n>>16)&255},${(n>>8)&255},${n&255},${a})`;
+}
 function mountLiveBoard(round){
   const pools=ROUND_META[round].pools;
   liveBoard.classList.toggle('round-two',round===2);
   liveBoard.setAttribute('aria-label','本轮候选单位');
-  liveBoard.innerHTML=pools.map(p=>`<article class="live-card" style="--accent:${(CAMPUS_STYLE[p.campus]||{}).color||'#e7c68f'}">
+  liveBoard.innerHTML=pools.map(p=>{const accent=(CAMPUS_STYLE[p.campus]||{}).color||'#e7c68f';return `<article class="live-card" style="--accent:${accent};--accent-soft:${hexToRgba(accent,.55)}">
     <div><div class="live-campus">${escapeHtml(p.campus)}</div><div class="live-group">${escapeHtml(p.shortGroup||p.group.split('（')[0])}</div></div>
     <div class="live-names">${Array.from({length:p.draw},()=>'<div class="live-name"></div>').join('')}</div>
-  </article>`).join('');
+  </article>`;}).join('');
   return [...liveBoard.querySelectorAll('.live-card')].map((el,i)=>{
     const p=pools[i], names=p.fixed?[p.displayName||p.candidates[0]]:(p.eligible?p.eligible.map(k=>p.candidates[k]):p.candidates.slice());
     shuffleArr(names); // 仅打乱展示顺序，不参与抽取
@@ -2498,10 +2508,10 @@ function drawCinema(){
   // 前景优先放置标签，后景名称另寻就近空位并用短引线系回对应星点。
   const placed=[];
   for(const p of points.sort((a,b)=>b.z-a.z)){
-    const v=(p.z+1)/2;const fs=Math.round((p.name.length>10?19:23)+9*v),small=Math.round(13+3*v);
+    const v=(p.z+1)/2;const fs=Math.round((p.name.length>10?22:26)+10*v),small=Math.round(16+4*v);
     const label=p.c.p.campus;const name=p.name;
     c.font=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
-    let wd=Math.min(360,c.measureText(name).width+30);c.font=`500 ${small}px sans-serif`;wd=Math.max(wd,c.measureText(label).width+28,96);
+    let wd=Math.min(380,c.measureText(name).width+34);c.font=`500 ${small}px sans-serif`;wd=Math.max(wd,c.measureText(label).width+30,110);
     const h=fs+small+14,positions=[[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,1],[-1,-1],[1,1]];
     let best,score=Infinity;
     for(const dist of [12,48,85,121])for(const [sx,sy] of positions){
@@ -2514,8 +2524,8 @@ function drawCinema(){
     const b=best,mid=b.x+b.w/2;placed.push(b);
     const ex=Math.min(b.x+b.w-5,Math.max(b.x+5,p.x)),ey=Math.min(b.y+b.h,Math.max(b.y,p.y));
     c.lineWidth=1;c.strokeStyle=p.lane?'#e7c79e91':'#bcceff90';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(ex,ey);c.stroke();
-    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=5;c.strokeStyle='rgba(5,8,27,.9)';c.strokeText(name,mid,b.y+fs*.58,wd-12);c.fillStyle=p.lane?'#fff0d9':`rgb(${Math.round(206+45*v)},${Math.round(217+35*v)},255)`;c.fillText(name,mid,b.y+fs*.58,wd-12);
-    c.font=`500 ${small}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=3;c.strokeText(label,mid,b.y+fs+small*.65+4,wd-10);c.fillStyle=p.lane?'#e7c9a6':'#b8caed';c.fillText(label,mid,b.y+fs+small*.65+4,wd-10);
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=6.5;c.strokeStyle='rgba(5,8,27,.92)';c.strokeText(name,mid,b.y+fs*.58,wd-12);c.fillStyle=p.lane?'#fff0d9':`rgb(${Math.round(206+45*v)},${Math.round(217+35*v)},255)`;c.fillText(name,mid,b.y+fs*.58,wd-12);
+    c.font=`500 ${small}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=4.2;c.strokeText(label,mid,b.y+fs+small*.65+4,wd-10);c.fillStyle=p.lane?'#f4dcbd':'#cddaf6';c.fillText(label,mid,b.y+fs+small*.65+4,wd-10);
   }
   c.restore();
 }
@@ -2942,22 +2952,153 @@ function downloadBlob(content, filename, mime){
 /* =====================================================================
  * 9. 自适应 16:9 缩放、键盘与主循环
  * ===================================================================== */
+let stageScale = 1, displayReady = false, canvasK = 1, qualityCap = 2, displaySyncPending = false;
 function fitStage(){
   const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
   const stage = document.getElementById('stage');
   // 满屏铺满：按 cover 缩放让舞台铺满整个窗口（四周不留黑边），
-  // 超出窗口的裁切量通过 --bx / --by 让贴边 UI 向内避让；窗口比例过于极端（如 4:3、21:9）时回退为 contain，保证内容完整。
+  // 超出窗口的裁切量通过 --bx / --by 让贴边 UI 向内避让；
+  // 窗口比例超出 16:9 一定范围（21:9、32:9、4:3 等 LED 大屏）时改为「等比适配 + 两侧延展星空」，同样不留黑边。
   const sCover = Math.max(w / 1920, h / 1080);
   const bx = Math.max(0, (1920 * sCover - w) / 2 / sCover);
   const by = Math.max(0, (1080 * sCover - h) / 2 / sCover);
   const extreme = bx > 100 || by > 115;
   const s = extreme ? Math.min(w / 1920, h / 1080) : sCover;
+  stageScale = s;
   stage.style.transform = `scale(${s})`;
   stage.style.setProperty('--bx', (extreme ? 0 : bx).toFixed(2) + 'px');
   stage.style.setProperty('--by', (extreme ? 0 : by).toFixed(2) + 'px');
+  if(displayReady) scheduleDisplaySync();
 }
 window.addEventListener('resize', fitStage);
 fitStage();
+
+/* ---- 大屏 / 高分屏适配 ----
+ * ① 画布高分屏渲染：按「舞台缩放 × 设备像素比」把各画布后备分辨率提升到最高 2 倍（4K/8K 下星轨文字、粒子与特效不再发虚）；
+ * ② 非 16:9 屏幕（21:9、32:9、4:3 等 LED 大屏）不再留黑边：等比适配后由 #wingCanvas 在两侧延展同风格星空；
+ * ③ 高分屏画布若持续掉帧自动降档，保证现场大屏流畅。 */
+const wingCv = document.getElementById('wingCanvas');
+const wingCtx = wingCv.getContext('2d');
+function targetCanvasK(){
+  const d = window.devicePixelRatio || 1;
+  return Math.max(1, Math.min(qualityCap, Math.round(stageScale * d * 2) / 2));
+}
+function syncCanvasResolution(){
+  const k = targetCanvasK();
+  if(k === canvasK) return;
+  canvasK = k;
+  const W = Math.round(1920 * k), H = Math.round(1080 * k);
+  let changed = false;
+  const fit = (cv, w, h)=>{ if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; changed = true; } };
+  for(const id of ['galaxy','cinemaCanvas','starCanvas','fxCanvas']){
+    const cv = document.getElementById(id);
+    fit(cv, W, H);
+    cv.getContext('2d').setTransform(k, 0, 0, k, 0, 0);
+  }
+  fit(glCanvas, W, H); // GL 视口按画布尺寸逐帧设置，无需额外处理
+  const sk = Math.min(1.5, k); // 天空着色器为全屏 FBM，倍率封顶 1.5 控制大屏 GPU 开销
+  fit(skyCv, Math.round(960 * sk), Math.round(540 * sk));
+  if(changed){
+    makeGalaxy(); // 静态银河层立即重绘
+    if(drawSeq && drawSeq.phase === 'frozen'){ drawBackground(elapsed); drawFX(); }
+  }
+}
+function drawWings(){
+  const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+  const s = stageScale, left = (w - 1920 * s) / 2, top = (h - 1080 * s) / 2;
+  if(left <= 0.5 && top <= 0.5){ wingCv.style.display = 'none'; return; }
+  wingCv.style.display = 'block';
+  const k = Math.min(2, window.devicePixelRatio || 1);
+  const W = Math.round(w * k), H = Math.round(h * k);
+  if(wingCv.width !== W || wingCv.height !== H){ wingCv.width = W; wingCv.height = H; }
+  const c = wingCtx; c.setTransform(k, 0, 0, k, 0, 0);
+  // 固定种子：同一窗口尺寸下每次重绘一致
+  let seed = 20270101;
+  const rand = ()=>((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const nebHues = ['60,90,210','110,70,220','40,120,220','90,60,190','150,90,230'];
+  // ① 底色：从舞台边缘的暗角色向屏幕外缘自然变暗，保证接缝两侧明度一致
+  c.fillStyle = 'rgb(3,4,12)'; c.fillRect(0, 0, w, h);
+  const sideGrad = (x0, y0, x1, y1, rx, ry, rw, rh)=>{
+    const g = c.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, 'rgb(14,17,46)'); g.addColorStop(1, 'rgb(3,4,12)');
+    c.fillStyle = g; c.fillRect(rx, ry, rw, rh);
+  };
+  if(left > 0.5){
+    sideGrad(left, 0, 0, 0, 0, 0, left, h);
+    sideGrad(w - left, 0, w, 0, w - left, 0, left, h);
+  }
+  if(top > 0.5){
+    sideGrad(0, top, 0, 0, 0, 0, w, top);
+    sideGrad(0, h - top, 0, h, 0, h - top, w, top);
+  }
+  // ② 星云团：全屏随机 + 沿接缝布置（模拟舞台边缘星云向外延续）
+  const blob = (x, y, rx, ry, rot, a)=>{
+    c.save(); c.translate(x, y); c.rotate(rot); c.scale(1, ry / rx);
+    const g = c.createRadialGradient(0, 0, 0, 0, 0, rx), i = Math.floor(rand() * nebHues.length);
+    g.addColorStop(0, `rgba(${nebHues[i]},${a.toFixed(3)})`);
+    g.addColorStop(.5, `rgba(${nebHues[(i + 2) % nebHues.length]},${(a * .45).toFixed(3)})`);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, rx, 0, Math.PI * 2); c.fill(); c.restore();
+  };
+  c.globalCompositeOperation = 'screen';
+  const nebK = Math.min(1, Math.max(left, top) / 320); // 延展区越窄，星云越淡，避免细边泛亮
+  const nb = Math.max(8, Math.round(w * h / (1920 * 1080) * 10));
+  for(let i = 0; i < nb; i++){
+    const rx = 200 + rand() * 440;
+    blob(rand() * w, rand() * h, rx, rx * (.42 + rand() * .4), (rand() - .5) * .9, (.09 + rand() * .09) * nebK);
+  }
+  if(left > 0.5){
+    for(let i = 0; i < 6; i++){
+      const y = h * (.05 + .17 * i + (rand() - .5) * .05), rx = 220 + rand() * 240, ry = rx * (.5 + rand() * .3), a = (.09 + rand() * .08) * nebK, r0 = rand() * 150;
+      blob(left - r0, y, rx, ry, (rand() - .5) * .5, a);
+      blob(w - left + r0, y, rx, ry, (rand() - .5) * .5, a);
+    }
+  }
+  if(top > 0.5){
+    for(let i = 0; i < 6; i++){
+      const x = w * (.05 + .17 * i + (rand() - .5) * .05), rx = 200 + rand() * 200, ry = rx * (.5 + rand() * .3), a = (.09 + rand() * .08) * nebK, r0 = rand() * 110;
+      blob(x, top - r0, rx, ry, (rand() - .5) * .5, a);
+      blob(x, h - top + r0, rx, ry, (rand() - .5) * .5, a);
+    }
+  }
+  // ③ 繁星：越靠近舞台边缘越淡，向外逐渐显现
+  const seamDist = (x, y)=>{
+    let d = 1e9;
+    if(left > 0.5) d = Math.min(d, x < left ? left - x : (x > w - left ? x - (w - left) : 0));
+    if(top > 0.5) d = Math.min(d, y < top ? top - y : (y > h - top ? y - (h - top) : 0));
+    return d;
+  };
+  const n = Math.round(w * h / 1500);
+  for(let i = 0; i < n; i++){
+    const x = rand() * w, y = rand() * h, r0 = rand(), sf = Math.min(1, .12 + seamDist(x, y) / 170);
+    const col = stellarColors[Math.floor(rand() * stellarColors.length) % stellarColors.length];
+    if(r0 < .86){
+      const a = (.2 + rand() * .55) * sf;
+      c.fillStyle = `rgba(${col},${a.toFixed(3)})`;
+      c.beginPath(); c.arc(x, y, .4 + rand() * 1.0, 0, Math.PI * 2); c.fill();
+    } else if(r0 < .975){
+      const r = 1.1 + rand() * 1.4, a = (.5 + rand() * .45) * sf;
+      c.globalAlpha = a; c.drawImage(starSprite(col), x - r * 6, y - r * 6, r * 12, r * 12); c.globalAlpha = 1;
+      c.fillStyle = `rgba(${col},${a.toFixed(3)})`; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    } else {
+      const r = 1.8 + rand() * 1.5, a = (.75 + rand() * .25) * sf, sz = r * 13;
+      c.globalAlpha = a; c.drawImage(starSprite(col), x - sz / 2, y - sz / 2, sz, sz); c.globalAlpha = 1;
+      c.strokeStyle = `rgba(${col},${(a * .55).toFixed(3)})`; c.lineWidth = 1.1;
+      const L = r * (6.4 + rand() * 3.4), L2 = L * .34;
+      c.beginPath();
+      c.moveTo(x - L, y); c.lineTo(x + L, y); c.moveTo(x, y - L); c.lineTo(x, y + L);
+      c.moveTo(x - L2, y - L2); c.lineTo(x + L2, y + L2); c.moveTo(x - L2, y + L2); c.lineTo(x + L2, y - L2);
+      c.stroke();
+      c.fillStyle = 'rgba(255,250,236,.9)'; c.fillRect(x - .8, y - .8, 1.6, 1.6);
+    }
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+function scheduleDisplaySync(){
+  if(displaySyncPending) return;
+  displaySyncPending = true;
+  requestAnimationFrame(()=>{ displaySyncPending = false; syncCanvasResolution(); drawWings(); });
+}
 
 /* 视角缩放控制 */
 function updateZoomLabel(){
@@ -3008,6 +3149,24 @@ window.addEventListener('keydown', e=>{
   }
 });
 
+/* 大屏播放辅助：鼠标静止 2.5 秒自动隐藏指针；交互后请求屏幕常亮（防止晚会现场息屏） */
+let cursorTimer = 0, wakeLockObj = null;
+function requestWakeLock(){
+  try{
+    if(wakeLockObj || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(l=>{ wakeLockObj = l; l.addEventListener('release', ()=>{ wakeLockObj = null; }); }).catch(()=>{});
+  }catch(e){}
+}
+function wakeCursor(){
+  document.body.classList.add('cursor-on');
+  requestWakeLock();
+  clearTimeout(cursorTimer);
+  cursorTimer = setTimeout(()=>{ if(!document.querySelector('.modal-mask.show')) document.body.classList.remove('cursor-on'); }, 2500);
+}
+['mousemove','mousedown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev, wakeCursor, {passive:true}));
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState === 'visible') requestWakeLock(); });
+wakeCursor();
+
 /* 启动 */
 if(!initGL()){
   console.error('WebGL 初始化失败');
@@ -3016,6 +3175,9 @@ if(!initGL()){
 initSky(); // 程序化深空背景（WebGL2 着色器）；不可用时自动退回 2D 渐变星空
 initParticles();
 makeGalaxy();
+displayReady = true;
+syncCanvasResolution(); // 高分屏（4K/8K）画布立即升到对应倍率
+drawWings();            // 非 16:9 大屏：两侧延展星空
 loadBgm().catch(()=>{});
 setShape('sphere',true);
 // 恢复已抽中奖卡片高亮
@@ -3032,9 +3194,21 @@ if(state.rounds[1] && state.rounds[2]){
 }
 
 let lastT = performance.now(), elapsed = 0;
+let perfT = lastT, perfAcc = 0, perfN = 0;
 function loop(now){
   try { tickFrame(now); }
   catch(err){ console.error('Frame error (recovered):', err); lastT = now; }
+  // 自适应画质：高分屏画布持续掉帧（<32fps）时自动降一档，保证现场大屏流畅
+  if(canvasK > 1 && document.visibilityState === 'visible'){
+    const d = (now - perfT) / 1000; perfT = now;
+    if(d > 0 && d < 0.5){
+      perfAcc += d; perfN++;
+      if(perfAcc > 2.6){
+        const fps = perfN / perfAcc; perfAcc = 0; perfN = 0;
+        if(fps < 32 && qualityCap > 1){ qualityCap = Math.max(1, canvasK - 0.5); syncCanvasResolution(); console.info('[display] 帧率偏低，画布渲染倍率降至', canvasK); }
+      }
+    } else { perfAcc = 0; perfN = 0; }
+  } else { perfT = now; perfAcc = 0; perfN = 0; }
   requestAnimationFrame(loop);
 }
 function tickFrame(now){
@@ -3122,6 +3296,8 @@ window.__lottery = {
   getDrawSeq:()=>drawSeq ? { t:drawSeq.t, phase:drawSeq.phase } : null,
   debug:()=>({ phase:drawSeq?drawSeq.phase:null, spin:+spinSpeed.toFixed(3), revealT:+revealT.toFixed(2), fx:fxParticles.length, viewRound:state.viewRound, pure:document.body.classList.contains('pure') }),
   bgm:()=>({ playing:bgmPlaying, wanted:bgmWanted, ready:!!bgmBuffer, vol:state.bgmVol, ctx:audioCtx?audioCtx.state:null, nodes:bgmNodes.length, t:audioCtx?+audioCtx.currentTime.toFixed(2):0 }),
+  display:()=>({ scale:+stageScale.toFixed(3), k:canvasK, cap:qualityCap, dpr:window.devicePixelRatio||1, wing:wingCv.style.display==='block', canvas:[glCanvas.width,glCanvas.height], sky:[skyCv.width,skyCv.height] }),
+  setQuality:(k)=>{ qualityCap = Math.max(1, Math.min(2, +k || 2)); syncCanvasResolution(); return canvasK; },
   poolsR1:POOLS_R1, poolsR2:POOLS_R2
 };
 </script>
