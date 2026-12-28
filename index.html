@@ -2510,7 +2510,7 @@ function drawCinema(){
   const placed=[];
   for(const p of points.sort((a,b)=>b.z-a.z)){
     const v=(p.z+1)/2, label=p.c.p.campus, name=p.name;
-    const fs=Math.round((name.length>10?22:26)+10*v+(d.round===2?3:0)),small=Math.round(19+5*v);
+    const fs=Math.round((name.length>10?22:26)+10*v+(d.round===2?3:0)),small=Math.round(23+5*v);
     const nameFont=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
     const campusFont=`600 ${small}px "PingFang SC","Microsoft YaHei",sans-serif`;
     c.font=nameFont;
