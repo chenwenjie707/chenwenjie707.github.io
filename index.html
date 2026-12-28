@@ -385,6 +385,7 @@ body.drawing #liveBoard.round-two{width:1600px;grid-template-columns:repeat(8,mi
 .live-card::before{content:'';position:absolute;top:0;left:50%;width:43px;transform:translateX(-50%);height:1px;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 .live-campus{font-size:29px;color:var(--accent);font-weight:800;letter-spacing:3px;line-height:1.25;text-shadow:0 2px 12px #000b,0 0 20px var(--accent-soft,#ffffff00)}
 .live-group{margin-top:5px;font-size:16px;color:#bcc9e6;letter-spacing:1.4px;line-height:1.25}
+body.draw-frozen .live-group{font-size:32px}
 .live-names{display:flex;align-items:stretch;justify-content:center;gap:8px;width:100%;margin-top:14px}
 .live-name{display:grid;place-items:center;min-width:0;min-height:68px;flex:1;padding:5px 4px;background:#bbc7ff0c;border:1px solid #bcc6fa27;border-radius:7px;color:#f4f3ff;font-size:var(--name-size,32px);line-height:1.2;font-weight:800;overflow-wrap:anywhere;text-shadow:0 1px 10px #0007}
 .live-name.tick{animation:nameTick .22s ease-out both}@keyframes nameTick{from{opacity:.74;transform:translateY(4px)}to{opacity:1;transform:none}}
