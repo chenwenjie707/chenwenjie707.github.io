@@ -446,7 +446,7 @@ body.draw-frozen .live-card:nth-child(2){animation-delay:.06s}body.draw-frozen .
           <div class="rt-top">第一轮 · 幸运班级</div><div class="rt-sub">LUCKY CLASS</div>
         </div>
         <div class="round-tab" id="tabR2" onclick="switchViewRound(2)">
-          <div class="rt-top">第二轮 · 幸运科组</div><div class="rt-sub">LUCKY GROUPS</div>
+          <div class="rt-top">第二轮 · 幸运教师组</div><div class="rt-sub">LUCKY GROUPS</div>
         </div>
       </div>
       <div class="round-desc" id="roundDesc"></div>
@@ -513,7 +513,7 @@ body.draw-frozen .live-card:nth-child(2){animation-delay:.06s}body.draw-frozen .
       <div class="modal">
         <h2>抽奖规则与操作说明 <button class="modal-close" onclick="closeModal('rulesModal')">×</button></h2>
         <div class="modal-body">
-          <p>① <b>分两轮抽取，每轮只抽一次</b>：第一轮抽取「幸运班级」，第二轮抽取「幸运科组」，每轮结果一次性揭晓并集中展示。<br>
+          <p>① <b>分两轮抽取，每轮只抽一次</b>：第一轮抽取「幸运班级」，第二轮抽取「幸运教师组」，每轮结果一次性揭晓并集中展示。<br>
           ② <b>已抽即锁定</b>：点击「停止并开奖」时才通过安全随机数完成抽取并写入本机存储；轮转中的名称仅用于展示，不影响开奖结果，同一浏览器和页面地址正常保留本机数据时，刷新后仍可查看原结果。请使用同一主控环境，并及时导出备份。<br>
           ③ <b>主持人手动开奖</b>：点击「开始抽取」后名称沿星轨轮转，听到喊停后点击「停止并开奖」或按空格，本轮全部中奖单位即刻定格锁定在大屏卡片上（即最终结果页）；结果定格后按空格（或回车）直接进入下一轮等待，两轮抽完后回到粒子大屏。</p>
           <h3 style="color:#ffd878;margin-top:10px;">快捷键与现场操作</h3>
@@ -607,8 +607,8 @@ const POOLS_R2 = [
 const ROUND_META = {
   1: { title:'第一轮 · 幸运班级', category:'幸运班级', pools:POOLS_R1, total:13,
        desc:'从全部候选班级中抽取本轮幸运班级，结果一次性揭晓并集中展示。' },
-  2: { title:'第二轮 · 幸运科组', category:'幸运科组', pools:POOLS_R2, total:7,
-       desc:'从全部候选科组中抽取本轮幸运科组，结果一次性揭晓并集中展示。' }
+  2: { title:'第二轮 · 幸运教师组', category:'幸运教师组', pools:POOLS_R2, total:7,
+       desc:'从全部候选科组中抽取本轮幸运教师组，结果一次性揭晓并集中展示。' }
 };
 
 /* =====================================================================
@@ -2795,7 +2795,7 @@ function showResults(round){
   let actionsHtml = '';
   if(round===1 && !state.rounds[2]){
     actionsHtml += `<button class="btn-sec" onclick="closeResultsKeepState()">收起名单 · 进入第二轮等待</button>
-      <button class="btn-main" style="height:54px;font-size:20px;padding:0 32px;" onclick="enterRound2()">进入第二轮 · 幸运科组 →</button>`;
+      <button class="btn-main" style="height:54px;font-size:20px;padding:0 32px;" onclick="enterRound2()">进入第二轮 · 幸运教师组 →</button>`;
   } else if(round===2 && state.rounds[1]){
     actionsHtml += `<button class="btn-sec" onclick="closeResultsKeepState()">收起名单 · 欣赏粒子形态</button>
       <button class="btn-sec" onclick="showResults(1)">查看第一轮名单</button>
@@ -2833,7 +2833,7 @@ function enterRound2(){
   document.getElementById('resultLayer').classList.remove('show');
   transState = null; setShape('cylinder');
   refreshUI();
-  toast('已切换至第二轮 · 幸运科组，点击「开始第二轮抽奖」');
+  toast('已切换至第二轮 · 幸运教师组，点击「开始第二轮抽奖」');
 }
 
 function showSummary(){
@@ -2843,14 +2843,14 @@ function showSummary(){
   panel.innerHTML = `
     <div class="rp-head">
       <div><div class="rp-title">元旦晚会抽奖 · 两轮完整中奖总榜</div>
-      <div class="rp-sub">第一轮幸运班级与第二轮幸运科组中奖名单均已抽取并锁定</div></div>
+      <div class="rp-sub">第一轮幸运班级与第二轮幸运教师组中奖名单均已抽取并锁定</div></div>
       <div class="rp-meta"><div class="lock-pill">两轮均已锁定</div><br>导出文件含轮次、类别、校区与抽取时间</div>
     </div>
     <div class="summary-wrap">
       <div class="sum-box"><h3>第一轮 · 幸运班级</h3>
         <div class="sum-chips">${r1.winners.map(w=>`<div class="sum-chip">${escapeHtml(w.name)}<small>${escapeHtml(w.campus)}</small></div>`).join('')}</div>
       </div>
-      <div class="sum-box"><h3>第二轮 · 幸运科组</h3>
+      <div class="sum-box"><h3>第二轮 · 幸运教师组</h3>
         <div class="sum-chips" style="flex-direction:column;">${r2.winners.map(w=>`<div class="sum-chip" style="font-size:20px;padding:10px 16px;">${escapeHtml(w.fullName)}<small>${escapeHtml(w.campus)}</small></div>`).join('')}</div>
       </div>
     </div>
