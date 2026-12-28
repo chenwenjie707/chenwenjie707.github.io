@@ -2509,10 +2509,12 @@ function drawCinema(){
   // 前景优先放置标签，后景名称另寻就近空位并用短引线系回对应星点。
   const placed=[];
   for(const p of points.sort((a,b)=>b.z-a.z)){
-    const v=(p.z+1)/2;const fs=Math.round((p.name.length>10?22:26)+10*v),small=Math.round(16+4*v);
-    const label=p.c.p.campus;const name=p.name;
-    c.font=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
-    let wd=Math.min(380,c.measureText(name).width+34);c.font=`500 ${small}px sans-serif`;wd=Math.max(wd,c.measureText(label).width+30,110);
+    const v=(p.z+1)/2, label=p.c.p.campus, name=p.name;
+    const fs=Math.round((name.length>10?22:26)+10*v+(d.round===2?3:0)),small=Math.round(19+5*v);
+    const nameFont=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    const campusFont=`600 ${small}px "PingFang SC","Microsoft YaHei",sans-serif`;
+    c.font=nameFont;
+    let wd=Math.min(420,c.measureText(name).width+34);c.font=campusFont;wd=Math.max(wd,c.measureText(label).width+30,110);
     const h=fs+small+14,positions=[[0,-1],[0,1],[1,0],[-1,0],[1,-1],[-1,1],[-1,-1],[1,1]];
     let best,score=Infinity;
     for(const dist of [12,48,85,121])for(const [sx,sy] of positions){
@@ -2525,8 +2527,8 @@ function drawCinema(){
     const b=best,mid=b.x+b.w/2;placed.push(b);
     const ex=Math.min(b.x+b.w-5,Math.max(b.x+5,p.x)),ey=Math.min(b.y+b.h,Math.max(b.y,p.y));
     c.lineWidth=1;c.strokeStyle=p.lane?'#e7c79e91':'#bcceff90';c.beginPath();c.moveTo(p.x,p.y);c.lineTo(ex,ey);c.stroke();
-    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font=`700 ${fs}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=6.5;c.strokeStyle='rgba(5,8,27,.92)';c.strokeText(name,mid,b.y+fs*.58,wd-12);c.fillStyle=p.lane?'#fff0d9':`rgb(${Math.round(206+45*v)},${Math.round(217+35*v)},255)`;c.fillText(name,mid,b.y+fs*.58,wd-12);
-    c.font=`500 ${small}px "PingFang SC","Microsoft YaHei",sans-serif`;c.lineWidth=4.2;c.strokeText(label,mid,b.y+fs+small*.65+4,wd-10);c.fillStyle=p.lane?'#f4dcbd':'#cddaf6';c.fillText(label,mid,b.y+fs+small*.65+4,wd-10);
+    c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.font=nameFont;c.lineWidth=6.5;c.strokeStyle='rgba(5,8,27,.92)';c.strokeText(name,mid,b.y+fs*.58,wd-12);c.fillStyle=p.lane?'#fff0d9':`rgb(${Math.round(206+45*v)},${Math.round(217+35*v)},255)`;c.fillText(name,mid,b.y+fs*.58,wd-12);
+    c.font=campusFont;c.lineWidth=4.2;c.strokeText(label,mid,b.y+fs+small*.65+4,wd-10);c.fillStyle=p.lane?'#f4dcbd':'#cddaf6';c.fillText(label,mid,b.y+fs+small*.65+4,wd-10);
   }
   c.restore();
 }
